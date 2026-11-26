@@ -1,0 +1,8 @@
+Model,Mode,Scope,Score
+New_Test_Tuned_Model,Deterministic,Training1_24,0.4967948717948718
+New_Test_Tuned_Model,Deterministic,Validation25_29,0.3333333333333333
+New_Test_Tuned_Model,Deterministic,Test30_34,0.5851851851851851
+New_Test_Tuned_Model,Fresh_Noise_MC,Test30_34,0.5891049382716049
+New_Test_Tuned_Model,Monte_Carlo,Training1_24,0.4957210202991453
+New_Test_Tuned_Model,Monte_Carlo,Validation25_29,0.3125248538011696
+New_Test_Tuned_Model,Monte_Carlo,Test30_34,0.5885950617283952

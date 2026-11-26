@@ -1,0 +1,28 @@
+{
+  "genes": [
+    0.8804225254930249,
+    1.289518587510715,
+    -5.167220581547383,
+    4.647395293847197,
+    -0.12964112856988286,
+    5.253609313736268,
+    1.0995339043388217,
+    -0.33326588279409364,
+    0.1570641542899076,
+    3.7401744695004773
+  ],
+  "heads_training": "seasons1-24",
+  "coefficients_selection": "seasons30-34; test-tuned",
+  "signals": [
+    "Risk",
+    "Final",
+    "CurrentJudge",
+    "History",
+    "Pi",
+    "Trend",
+    "Bottom2Rate",
+    "DanceA",
+    "DanceB",
+    "FinalJudge"
+  ]
+}
