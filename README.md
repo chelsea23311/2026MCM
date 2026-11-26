@@ -44,11 +44,9 @@ question3.py：与 data/q3_events.csv 的事件对齐
 
 当周规范化评分按有效评委分数计算：
 
-\[
+```math
 Score=\frac{\text{当周有效评委分数之和}}{10\times\text{有效评委人数}}.
-\]
-
-
+```
 
 主要处理约定：
 
@@ -76,9 +74,9 @@ Score=\frac{\text{当周有效评委分数之和}}{10\times\text{有效评委人
 
 Pi 由职业先验和年龄先验各取一半组成：
 
-\[
-Pi=0.5\,w_{\mathrm{industry}}+0.5\,w_{\mathrm{age}}.
-\]
+```math
+Pi=0.5\cdot w_{\mathrm{industry}}+0.5\cdot w_{\mathrm{age}}.
+```
 
 | 职业大类 | 先验分数 |
 |---|---:|
@@ -104,17 +102,17 @@ Pi=0.5\,w_{\mathrm{industry}}+0.5\,w_{\mathrm{age}}.
 
 训练中还对每条记录设置事件权重：
 
-\[
+```math
 w_{\mathrm{event},i}=\frac{1}{\text{该事件的训练选手人数}}.
-\]
+```
 
 类别平衡权重与事件权重相乘。前者补偿淘汰样本少，后者使人数多的事件不会只因行数多而获得更大的基础总权重。
 
 **决赛使用 Ridge 回归。** 只在有决赛目标的记录上训练，第1–24季共有76条。标签为：
 
-\[
+```math
 Final\_Target=\frac{\text{决赛人数}-\text{实际决赛名次}}{\text{决赛人数}-1}.
-\]
+```
 
 第一名为1，决赛最后一名为0；Ridge 的 `alpha=20.0`。
 
@@ -131,9 +129,9 @@ Final\_Target=\frac{\text{决赛人数}-\text{实际决赛名次}}{\text{决赛�
 
 两个预测器没有直接输出观众份额。程序先构造10个信号，再对它们加权求和：
 
-\[
+```math
 u_{s,w,i}=\sum_{j=1}^{10}\beta_j x_{s,w,i,j}.
-\]
+```
 
 | 顺序 | 信号 | 含义 | 当前系数，约值 |
 |---:|---|---|---:|
@@ -154,10 +152,10 @@ u_{s,w,i}=\sum_{j=1}^{10}\beta_j x_{s,w,i,j}.
 
 ### 1.5 Softmax 变成当周份额
 
-\[
+```math
 s_{s,w,i}=\frac{\exp(u_{s,w,i})}
 {\sum_{k\in\text{当周在赛选手}}\exp(u_{s,w,k})}.
-\]
+```
 
 每位选手先由10维信号得到一个效用数，再与当周其他选手共同归一化。结果非负，且每季每周的份额之和为1。
 
@@ -173,8 +171,8 @@ s_{s,w,i}=\frac{\exp(u_{s,w,i})}
 
 | 事件 | 计分方法 |
 |---|---|
-| 普通淘汰事件 | 若真实淘汰人数为 \(k\)，取预测最差的 \(k\) 人；命中一人得 \(1/k\) |
-| 决赛 | 前三名准确命中对应位置，分别得 \(3/6\)、\(2/6\)、\(1/6\) |
+| 普通淘汰事件 | 若真实淘汰人数为 $k$，取预测最差的 $k$ 人；命中一人得 $1/k$ |
+| 决赛 | 前三名准确命中对应位置，分别得 $3/6$、$2/6$、$1/6$ |
 | 最终汇总 | 对所有计分事件取平均，不按选手记录条数平均 |
 
 
@@ -213,17 +211,16 @@ s_{s,w,i}=\frac{\exp(u_{s,w,i})}
 
 **观众端：** 把第一问份额与事件样本匹配，先取同一事件内的中心化对数份额，再统一缩放：
 
-\[
+```math
 CLR_i=\log(s_i)-\frac{1}{N_e}\sum_{k\in e}\log(s_k),
 \qquad Fans\_RF_i=\frac{CLR_i}{\sqrt{\frac1M\sum_{r=1}^M CLR_r^2}}.
-\]
-
+```
 
 **最终成绩端：**
 
-\[
+```math
 Finish=\frac{Roster-Placement}{Roster-1}.
-\]
+```
 
 `Roster` 是该季原始参赛人数，`Placement` 是原始数据中的最终名次。冠军为1，最后一名为0。
 
@@ -232,7 +229,7 @@ Finish=\frac{Roster-Placement}{Roster-1}.
 
 | 类别 | 列名 | 定义 |
 |---|---|---|
-| 年龄，1列 | `Age10` | \((Age-40)/10\)，增加1表示年长10岁 |
+| 年龄，1列 | `Age10` | $(Age-40)/10$，增加1表示年长10岁 |
 | 职业，6列 | `Industry_Athlete`、`Industry_Singer`、`Industry_TV_Social`、`Industry_Model`、`Industry_Comedian`、`Industry_Other` | 相应职业为1，其余为0；演员为参照 |
 | 地区，5列 | `Region_California`、`Region_New_York`、`Region_Texas`、`Region_Florida`、`Region_International` | 相应地区为1，其余为0；其他美国州为参照 |
 
@@ -244,9 +241,9 @@ Finish=\frac{Roster-Placement}{Roster-1}.
 
 模型把结果分成三部分：**特征解释的部分＋分组偏移＋剩余误差**。
 
-\[
+```math
 Y_i=X_i\beta+b_{\text{舞伴}}+c_{\text{选手赛季}}+\varepsilon_i.
-\]
+```
 
 - `Xβ`：年龄、职业、地区和控制变量的加权结果。
 - 舞伴偏移：同一舞伴对应的记录共享一个值。
@@ -287,7 +284,7 @@ Y_i=X_i\beta+b_{\text{舞伴}}+c_{\text{选手赛季}}+\varepsilon_i.
 | 职业 | 1.37% | 0.72% | 4.86% |
 | 地区 | 0.41% | 0.28% | 2.69% |
 
-这是分组条件偏 \(R^2\)。
+这是分组条件偏 $R^2$。
 
 **舞伴存在可估计的条件关联。** 例如 Derek Hough 的偏移估计约为：评委 `+0.5776`、观众 `+0.6337`、最终成绩 `+0.1565`。
 
